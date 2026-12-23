@@ -1,0 +1,320 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer or administrator account profile with admin-controlled verify/block status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "isVerified": { "type": "boolean" },
+        "isBlocked": { "type": "boolean" },
+        "blockedReason": { "type": "string", "maxLength": 240 },
+        "adminNotes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Customer saved delivery address inside users/{userId}/addresses subcollection.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "street": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "postalCode": { "type": "string", "minLength": 3, "maxLength": 16 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "recipientName", "phone", "street", "city", "postalCode", "isDefault", "createdAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved favourite dish reference inside users/{userId}/wishlist subcollection.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "addedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Restaurant menu category managed by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 240 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "sortOrder", "isActive"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Menu item with pricing, dietary label, preparation time, availability, and image.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "categoryId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "isVeg": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isPopular": { "type": "boolean" },
+        "prepTimeMinutes": { "type": "integer" },
+        "isDemo": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "categoryId", "categoryName", "imageUrl", "price", "isVeg", "isAvailable", "isFeatured", "prepTimeMinutes", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer food order with bounded line items, COD payment info, and real-time status tracking.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "postalCode": { "type": "string", "minLength": 3, "maxLength": 16 },
+        "instructions": { "type": "string", "maxLength": 300 },
+        "paymentMethod": { "type": "string", "enum": ["COD", "ONLINE_PENDING"] },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Paid", "Refunded"] },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Accepted", "Rejected", "Preparing", "Ready", "Out for Delivery", "Delivered", "Cancelled"]
+        },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "discountAmount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "userId", "customerName", "customerPhone", "address", "city", "postalCode", "paymentMethod", "paymentStatus", "status", "items", "subtotal", "deliveryCharge", "taxAmount", "discountAmount", "grandTotal", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional coupon codes managed exclusively by admins.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "discountPercent": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "discountPercent", "minOrderAmount", "isActive", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified guest review linked to a product or restaurant (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "rating", "comment", "createdAt"]
+    },
+    "RestaurantSettings": {
+      "title": "RestaurantSettings",
+      "description": "Singleton restaurant configuration at settings/restaurant.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "whatsappNumber": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 260 },
+        "openingHours": { "type": "string", "maxLength": 120 },
+        "deliveryCharge": { "type": "number" },
+        "freeDeliveryAbove": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "taxPercent": { "type": "number" },
+        "commissionPercent": { "type": "number" },
+        "isOpen": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "tagline", "phone", "whatsappNumber", "address", "openingHours", "deliveryCharge", "minOrderAmount", "taxPercent", "isOpen"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Order alerts and admin broadcast notifications (updates, offers, announcements).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["order", "update", "offer", "announcement"] },
+        "targetRoute": { "type": "string", "maxLength": 40 },
+        "sentBy": { "type": "string", "maxLength": 120 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "isRead", "createdAt"]
+    },
+    "CmsBanner": {
+      "title": "CmsBanner",
+      "description": "Dynamic storefront banners updated by admins without redeployment.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "badge": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "ctaRoute": { "type": "string", "maxLength": 40 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "sortOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "ContentBlock": {
+      "title": "ContentBlock",
+      "description": "Live storefront copy block (announcement bar, promo strip, about story, offers, footer).",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "enum": ["announcement_bar", "home_promo_strip", "about_story", "offers_headline", "footer_notice"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 800 },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "ctaRoute": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "title", "body", "isActive", "updatedAt"]
+    },
+    "TransactionRecord": {
+      "title": "TransactionRecord",
+      "description": "Payment, refund, failed transaction, and commission ledger record.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["payment", "refund", "failed"] },
+        "method": { "type": "string", "enum": ["COD", "UPI", "CARD", "ONLINE"] },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Failed", "Refund Requested", "Refunded"] },
+        "grossAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "commissionPercent": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "netPayout": { "type": "number" },
+        "referenceId": { "type": "string", "maxLength": 100 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerName", "type", "method", "status", "grossAmount", "taxAmount", "commissionPercent", "commissionAmount", "netPayout", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Team staff member with granular admin module permissions.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rolePreset": { "type": "string", "enum": ["Super Admin", "Manager", "Finance", "Content Editor", "Kitchen Staff", "Support"] },
+        "permissions": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "rolePreset", "permissions", "isActive", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document containing PII restricted strictly to owner and admin."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Saved delivery addresses owned by the customer."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Customer saved wishlist dishes."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Menu categories publicly readable and admin-managed."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Menu products publicly readable and admin-managed."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders visible to owner and admin with real-time status tracking."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Promotional coupon codes; active coupons readable for checkout validation."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Public guest reviews without private email or phone fields."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Storefront settings singleton readable by visitors, editable by admins."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user order notifications and admin broadcasts (ALL / VERIFIED)."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/CmsBanner" },
+      "description": "Live homepage and promotional banners editable by admins."
+    },
+    "/contentBlocks/{blockId}": {
+      "schema": { "$ref": "#/entities/ContentBlock" },
+      "description": "Live editable storefront content blocks (announcements, about, offers, footer)."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/TransactionRecord" },
+      "description": "Payments, refunds, failed transactions, and commission ledger."
+    },
+    "/staffRoles/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Admin team members and granular RBAC permissions."
+    }
+  }
+}

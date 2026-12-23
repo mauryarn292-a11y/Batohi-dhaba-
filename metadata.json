@@ -1,0 +1,6 @@
+{
+  "name": "Batohi Dhaba",
+  "description": "100% pure vegetarian 24-hour highway dhaba on Lucknow–Prayagraj Hwy, Sawaiya Hasan, Unchahar, Raebareli. View full menu, timings, facilities, reviews, and order via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
