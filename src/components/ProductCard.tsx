@@ -26,8 +26,8 @@ export function ProductCard({ product, highlightBadge }: ProductCardProps) {
   )}`;
 
   return (
-    <TiltCard3D maxTilt={4} className="h-full">
-      <article className="group h-full rounded-2xl overflow-hidden bg-[#2C0B12] border border-[#F5B700]/22 hover:border-[#F5B700]/75 flex flex-col transition-all duration-300 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+    <TiltCard3D maxTilt={6} className="h-full">
+      <article className="group card-depth card-shine h-full rounded-2xl overflow-hidden bg-[#2C0B12] border border-[#F5B700]/22 hover:border-[#F5B700]/75 flex flex-col transition-all duration-300 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#160508]">
           <button
             type="button"
@@ -43,7 +43,7 @@ export function ProductCard({ product, highlightBadge }: ProductCardProps) {
               onError={(e) => {
                 e.currentTarget.style.opacity = '0';
               }}
-              className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.06] ${
+              className={`depth-img w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.06] ${
                 !product.isAvailable ? 'grayscale opacity-50' : ''
               }`}
             />
@@ -52,7 +52,7 @@ export function ProductCard({ product, highlightBadge }: ProductCardProps) {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#2C0B12] to-transparent" />
 
           {highlightBadge && (
-            <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-[#F5B700] text-[#1D0F0E] text-[10px] font-bold rounded-md">
+            <span className="depth-badge absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-[#F5B700] text-[#1D0F0E] text-[10px] font-bold rounded-md">
               {highlightBadge}
             </span>
           )}
@@ -110,7 +110,7 @@ export function ProductCard({ product, highlightBadge }: ProductCardProps) {
             </p>
           </button>
 
-          <div className="mt-auto pt-2.5 w-full flex justify-center">
+          <div className="depth-cta mt-auto pt-2.5 w-full flex justify-center">
             {!product.isAvailable ? (
               <span className="px-4 py-2 text-xs text-[#FAF3E6]/55 border border-[#FAF3E6]/15 rounded-lg">
                 Unavailable

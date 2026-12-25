@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { RoyalErrorBoundary } from './components/RoyalErrorBoundary';
 import { RoyalAppProvider, useRoyalApp } from './context/RoyalAppContext';
 import { RoyalNavbar } from './components/RoyalNavbar';
@@ -26,7 +26,9 @@ import {
   OffersPage,
 } from './pages/InfoPages';
 import { PolicyPage } from './pages/PolicyPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+);
 import { POLICY_SLUGS, type PolicySlug } from './data/policyDefaults';
 
 function RoyalRouter() {
@@ -81,7 +83,11 @@ function RoyalRouter() {
       case 'faq':
         return <FaqPage />;
       case 'admin':
-        return <AdminDashboardPage />;
+        return (
+          <Suspense fallback={<div className="p-10 text-center text-sm">Loading admin…</div>}>
+            <AdminDashboardPage />
+          </Suspense>
+        );
       default:
         return <HomePage />;
     }

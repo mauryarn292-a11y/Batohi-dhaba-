@@ -20,6 +20,7 @@ import {
   ROYAL_IMAGES,
 } from '../data/royalSeed';
 import { RotatingPlatterHero } from '../components/home/RotatingPlatterHero';
+import { Reveal } from '../components/Reveal';
 import { SetYourOwnTable } from '../components/home/SetYourOwnTable';
 import { DiningAccordionGallery } from '../components/home/DiningAccordionGallery';
 import { MenuFlipBook } from '../components/home/MenuFlipBook';
@@ -149,7 +150,7 @@ export function HomePage() {
       <RotatingPlatterHero products={products} />
 
       {/* 2. Interactive "Set Your Own Table" Builder (Cream Section) */}
-      <SetYourOwnTable products={products} categories={categories} />
+      <Reveal><SetYourOwnTable products={products} categories={categories} /></Reveal>
 
       {/* 3. Category Strip + Dark Kitchen Feature + Signature Combos */}
       <section className="bg-[#160508] text-[#FAF3E6] py-14 sm:py-20">
@@ -311,16 +312,16 @@ export function HomePage() {
       </section>
 
       {/* 4. Interactive Vertical Expanding Gallery ("Dining at Batohi Dhaba") */}
-      <DiningAccordionGallery />
+      <Reveal><DiningAccordionGallery /></Reveal>
 
       {/* 5. Interactive 3D Flip-Book Menu ("OPEN THE BOOK") */}
-      <MenuFlipBook products={products} categories={categories} />
+      <Reveal><MenuFlipBook products={products} categories={categories} /></Reveal>
 
       {/* 6. Interactive "Book a Table" Section */}
-      <BookATableSection />
+      <Reveal><BookATableSection /></Reveal>
 
       {/* 7. Numbered Beverages Showcase Carousel ("FRESHLY BREWED. ICE COLD.") */}
-      <BeveragesShowcase products={products} />
+      <Reveal><BeveragesShowcase products={products} /></Reveal>
 
       {/* 8. Today's Special Full-Width Rotating Banner Carousel (Live CMS Banners) */}
       {activeBanner && (
@@ -565,7 +566,7 @@ export function HomePage() {
         })}
 
       {/* 10. Split Before/After "Fire & Freshness" Kitchen Slider */}
-      <FireFreshnessSlider />
+      <Reveal><FireFreshnessSlider /></Reveal>
     </div>
   );
 }

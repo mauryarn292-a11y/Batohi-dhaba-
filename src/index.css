@@ -235,3 +235,60 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- 3D depth system (2026-12-25) ---- */
+.scene-3d { perspective: 1200px; }
+.preserve-3d { transform-style: preserve-3d; }
+.layer-back { transform: translateZ(-60px); }
+.layer-mid { transform: translateZ(30px); }
+.layer-front { transform: translateZ(70px); }
+.layer-pop { transform: translateZ(110px); }
+.platter-tilt { transform-style: preserve-3d; will-change: transform; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.platter-shadow {
+  position: absolute; left: 8%; right: 8%; bottom: -34px; height: 44px;
+  border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,0.65), transparent 70%);
+  filter: blur(6px); pointer-events: none;
+}
+@keyframes steamRise {
+  0% { transform: translate3d(0, 10px, 90px) scale(0.7); opacity: 0; }
+  35% { opacity: 0.55; }
+  100% { transform: translate3d(14px, -90px, 90px) scale(1.5); opacity: 0; }
+}
+.steam {
+  position: absolute; width: 26px; height: 64px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(250,243,230,0.5), transparent 70%);
+  filter: blur(7px); pointer-events: none; animation: steamRise 3.6s ease-in-out infinite;
+}
+@keyframes orbitRing { from { transform: rotateZ(0deg); } to { transform: rotateZ(360deg); } }
+.orbit-ring { animation: orbitRing 40s linear infinite; }
+@keyframes floaty3d {
+  0%, 100% { transform: translateY(0) rotateX(4deg); }
+  50% { transform: translateY(-10px) rotateX(7deg); }
+}
+.floaty-3d { animation: floaty3d 6s ease-in-out infinite; transform-style: preserve-3d; }
+
+/* Scroll reveal */
+.reveal-3d { opacity: 0; transform: perspective(1100px) rotateX(7deg) translateY(44px); transform-origin: center top; }
+.reveal-3d.is-visible {
+  opacity: 1; transform: perspective(1100px) rotateX(0deg) translateY(0);
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dish-card depth: image and badges float above the card surface */
+.card-depth { transform-style: preserve-3d; }
+.card-depth .depth-img { transform: translateZ(28px); }
+.card-depth .depth-badge { transform: translateZ(55px); }
+.card-depth .depth-cta { transform: translateZ(40px); }
+.card-shine { position: relative; overflow: hidden; }
+.card-shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(245,183,0,0.16) 48%, transparent 62%);
+  transform: translateX(-130%); transition: transform 0.9s ease;
+}
+.card-shine:hover::after { transform: translateX(130%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .steam, .orbit-ring, .floaty-3d { animation: none !important; }
+  .reveal-3d { opacity: 1; transform: none; }
+  .platter-tilt { transition: none; }
+}

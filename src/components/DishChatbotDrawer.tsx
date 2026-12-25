@@ -202,7 +202,7 @@ export function DishChatbotDrawer({ open, onClose }: DishChatbotDrawerProps) {
                 Batohi AI Guide
               </h2>
               <p className="text-[11px] text-[#F5B700] mt-0.5 truncate">
-                Instant dish &amp; price answers
+                AI assistant · answers can be wrong — confirm price on WhatsApp
               </p>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -70,6 +70,20 @@ export function RotatingPlatterHero({ products }: RotatingPlatterHeroProps) {
 
   const handlePrev = () => setActiveIdx((prev) => (prev - 1 + count) % count);
   const handleNext = () => setActiveIdx((prev) => (prev + 1) % count);
+
+  // 3D parallax tilt: platter leans toward the pointer, layers at
+  // different translateZ depths move at different rates.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ x: 6, y: 0 });
+  const handleSceneMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = sceneRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: 6 - py * 14, y: px * 18 });
+  }, []);
+  const handleSceneLeave = useCallback(() => setTilt({ x: 6, y: 0 }), []);
 
   if (!activeDish) return null;
 
@@ -229,21 +243,32 @@ export function RotatingPlatterHero({ products }: RotatingPlatterHeroProps) {
         </div>
 
         {/* Right Interactive Rotating Wooden Platter */}
-        <div className="lg:col-span-6 flex items-center justify-center">
-          <div className="relative w-[300px] h-[300px] sm:w-[410px] sm:h-[410px] lg:w-[470px] lg:h-[470px] select-none">
+        <div className="lg:col-span-6 flex items-center justify-center scene-3d">
+          <div
+            ref={sceneRef}
+            onPointerMove={handleSceneMove}
+            onPointerLeave={handleSceneLeave}
+            className="platter-tilt relative w-[300px] h-[300px] sm:w-[410px] sm:h-[410px] lg:w-[470px] lg:h-[470px] select-none"
+            style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}
+          >
+            <div aria-hidden="true" className="platter-shadow" />
+            {/* Rising steam above the centre dish */}
+            <div aria-hidden="true" className="steam left-[42%] top-[16%]" />
+            <div aria-hidden="true" className="steam left-[52%] top-[13%]" style={{ animationDelay: '1.2s' }} />
+            <div aria-hidden="true" className="steam left-[47%] top-[10%]" style={{ animationDelay: '2.3s' }} />
             {/* Outer brass rim accent */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 rounded-full border-2 border-[#F5B700]/35"
+              className="absolute inset-0 rounded-full border-2 border-[#F5B700]/35 layer-back"
             />
             <div
               aria-hidden="true"
-              className="absolute -inset-3 rounded-full border border-dashed border-[#F5B700]/20"
+              className="absolute -inset-3 rounded-full border border-dashed border-[#F5B700]/20 orbit-ring layer-back"
             />
 
             {/* Rotating wooden turntable disc */}
             <div
-              className="relative w-full h-full rounded-full wood-platter transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="relative w-full h-full rounded-full wood-platter preserve-3d transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
               style={{ transform: `rotate(${turntableRotation}deg)` }}
             >
               {/* Wood grain concentric rings */}
@@ -274,7 +299,7 @@ export function RotatingPlatterHero({ products }: RotatingPlatterHeroProps) {
                     style={{
                       left: `${leftPct}%`,
                       top: `${topPct}%`,
-                      transform: `translate(-50%, -50%) rotate(${-turntableRotation}deg) scale(${
+                      transform: `translate(-50%, -50%) translateZ(${isActive ? 60 : 30}px) rotate(${-turntableRotation}deg) scale(${
                         isActive ? 1.18 : 0.88
                       })`,
                     }}
@@ -296,7 +321,8 @@ export function RotatingPlatterHero({ products }: RotatingPlatterHeroProps) {
             </div>
 
             {/* Center spotlight dish medallion */}
-            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[108px] h-[108px] sm:w-[146px] sm:h-[146px] rounded-full bg-[#160508] border-[3px] border-[#F5B700] shadow-[0_18px_40px_rgba(0,0,0,0.72)] overflow-hidden flex items-center justify-center">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 w-[108px] h-[108px] sm:w-[146px] sm:h-[146px] rounded-full bg-[#160508] border-[3px] border-[#F5B700] shadow-[0_18px_40px_rgba(0,0,0,0.72)] overflow-hidden flex items-center justify-center"
+              style={{ transform: 'translate(-50%, -50%) translateZ(80px)' }}>
               <img
                 key={activeDish.imageUrl}
                 src={activeDish.imageUrl}
@@ -307,7 +333,7 @@ export function RotatingPlatterHero({ products }: RotatingPlatterHeroProps) {
             </div>
 
             {/* Floating price stamp at bottom-right of platter */}
-            <div className="absolute -bottom-2 right-2 sm:bottom-2 sm:right-4 px-3.5 py-2 rounded-xl bg-[#FAF3E6] text-[#1D0F0E] shadow-[0_12px_28px_rgba(0,0,0,0.5)] border border-[#F5B700]/60 pointer-events-none">
+            <div className="absolute -bottom-2 right-2 sm:bottom-2 sm:right-4 px-3.5 py-2 rounded-xl bg-[#FAF3E6] layer-pop float-subtle text-[#1D0F0E] shadow-[0_12px_28px_rgba(0,0,0,0.5)] border border-[#F5B700]/60 pointer-events-none">
               <p className="text-[10px] font-semibold text-[#8B0D22] leading-none">Tap any dish</p>
               <p className="font-poster text-xl font-bold leading-tight tabular-nums">
                 ₹{activeDish.price}
