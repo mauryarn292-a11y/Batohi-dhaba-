@@ -36,6 +36,124 @@ interface DishChatbotDrawerProps {
   onClose: () => void;
 }
 
+type FallbackProduct = {
+  name: string;
+  categoryName: string;
+  price: number;
+  description?: string;
+  isAvailable?: boolean;
+  isPopular?: boolean;
+  isFeatured?: boolean;
+};
+
+type FallbackSettings = {
+  name: string;
+  address?: string;
+  openingHours?: string;
+  phone?: string;
+};
+
+// Offline/demo fallback: answers from local menu data when the AI server
+// (/api/chat, Gemini) is unavailable, e.g. on static GitHub Pages hosting.
+// Only facts already present in code are used; unknown prices stay unpriced.
+function localFallbackAnswer(
+  question: string,
+  products: FallbackProduct[],
+  settings: FallbackSettings,
+): string {
+  const q = question.toLowerCase();
+  const has = (...words: string[]) => words.some((w) => q.includes(w));
+  const priceText = (p: FallbackProduct) =>
+    p.price > 0 ? `₹${p.price}` : 'counter rate (WhatsApp par confirm karein)';
+  const line = (p: FallbackProduct) => `• ${p.name} — ${priceText(p)}`;
+  const available = products.filter((p) => p.isAvailable !== false);
+
+  if (has('namaste', 'hello', 'hi ', 'hey', 'नमस्ते')) {
+    return `Namaste! ${settings.name} mein aapka swagat hai — 100% Pure Veg, ${settings.openingHours || 'Open 24 Hours'}. Menu, price, timing ya location, kuch bhi puchhiye.`;
+  }
+  if (has('timing', 'time', 'khula', 'open', 'band', 'kab', 'hours', '24', 'समय', 'खुला')) {
+    return `${settings.name} ${settings.openingHours || 'Open 24 Hours, every day'} hai — raat ko bhi khana milta hai.`;
+  }
+  if (has('address', 'location', 'kahan', 'kaha', 'rasta', 'map', 'पता', 'कहाँ', 'कहां')) {
+    return `Hum yahan hain: ${settings.address || 'Sawaiya Hasan, NH-30, Unchahar, Raebareli'}. Highway par hi hai, rukna aasan hai.`;
+  }
+  if (has('veg', 'non veg', 'non-veg', 'meat', 'anda', 'egg', 'शाकाहारी')) {
+    return 'Yahan sab kuch 100% Pure Vegetarian hai — bina lahsun-pyaaz ke options ke liye counter par ya WhatsApp par confirm kar lein.';
+  }
+  if (has('book', 'table', 'reservation', 'seat', 'बुक')) {
+    return 'Table book karne ke liye website par "Book a Table" wala option use karein, ya WhatsApp par message kar dein — hum confirm kar denge.';
+  }
+  if (has('order', 'whatsapp', 'delivery', 'parcel', 'ऑर्डर')) {
+    return `Order ke liye menu se dish cart mein daalein, ya seedha WhatsApp par order bhej dein${settings.phone ? ` (${settings.phone})` : ''}.`;
+  }
+  if (has('offer', 'discount', 'coupon', 'code', 'ऑफर')) {
+    return 'Abhi BATOHI10 code par ₹299 se upar ke online order par flat 10% off hai. Final price WhatsApp par confirm kar lein.';
+  }
+  if (has('phone', 'number', 'call', 'contact', 'फ़ोन', 'नंबर')) {
+    return settings.phone
+      ? `Aap humein ${settings.phone} par call ya WhatsApp kar sakte hain.`
+      : 'Contact ke liye neeche WhatsApp wala button use karein.';
+  }
+
+  // Budget queries, e.g. "snacks under ₹50", "100 ke andar"
+  const budgetMatch = q.match(/(?:under|below|andar|tak|₹|rs\.?)\s*(\d{2,4})|(\d{2,4})\s*(?:ke andar|tak|rupees|rupaye)/);
+  if (budgetMatch && has('under', 'below', 'andar', 'tak', 'sasta', 'cheap', 'budget')) {
+    const budget = Number(budgetMatch[1] || budgetMatch[2]);
+    const items = available.filter((p) => p.price > 0 && p.price <= budget).slice(0, 6);
+    if (items.length) {
+      return `₹${budget} ke andar ye options hain:\n${items.map(line).join('\n')}\nPrice WhatsApp par confirm kar lein.`;
+    }
+    return `₹${budget} ke andar confirmed price wala item menu mein nahi dikha. Kuch items counter rate par hain — WhatsApp par puchh lein, sahi price bata denge.`;
+  }
+
+  // Category queries
+  const categories: Array<[string[], string]> = [
+    [['dosa', 'idli', 'south indian', 'डोसा'], 'South Indian'],
+    [['thali', 'थाली'], 'Thali'],
+    [['snack', 'chaat', 'samosa', 'चाट'], 'Snacks & Chaat'],
+    [['paneer', 'dal', 'sabzi', 'north indian', 'पनीर'], 'North Indian'],
+    [['noodle', 'chinese', 'chilli', 'नूडल'], 'Chinese'],
+    [['roti', 'naan', 'bread', 'रोटी', 'नान'], 'Tandoori Breads'],
+    [['pizza', 'burger', 'पिज़्ज़ा'], 'Pizza & Continental'],
+    [['mithai', 'sweet', 'jalebi', 'जलेबी', 'मिठाई'], 'Sweets'],
+    [['chai', 'lassi', 'coffee', 'drink', 'beverage', 'चाय', 'लस्सी'], 'Beverages'],
+  ];
+  for (const [words, categoryName] of categories) {
+    if (has(...words)) {
+      const items = available.filter((p) => p.categoryName === categoryName).slice(0, 6);
+      if (items.length) {
+        return `${categoryName} mein ye hai:\n${items.map(line).join('\n')}\nKisi dish ka final price WhatsApp par confirm kar lein.`;
+      }
+    }
+  }
+
+  // Specific dish name match
+  const dish = available.find((p) =>
+    p.name.toLowerCase().split(/\s+/).some((word) => word.length > 3 && q.includes(word)),
+  );
+  if (dish) {
+    return `${dish.name} — ${priceText(dish)}.${dish.description ? ` ${dish.description}` : ''} Final price WhatsApp par confirm kar lein.`;
+  }
+
+  if (has('menu', 'kya milta', 'kya hai', 'dishes', 'khana', 'मेनू', 'खाना')) {
+    const popular = available.filter((p) => p.isPopular || p.isFeatured).slice(0, 6);
+    const list = (popular.length ? popular : available.slice(0, 6)).map(line).join('\n');
+    return `Hamari khaas dishes:\n${list}\nPoora menu dekhne ke liye neeche "Browse Full Menu" dabayein.`;
+  }
+  if (has('best', 'special', 'famous', 'recommend', 'badhiya', 'accha', 'बेस्ट')) {
+    const popular = available.filter((p) => p.isPopular || p.isFeatured).slice(0, 5);
+    if (popular.length) {
+      return `Logon ko ye sabse zyada pasand aata hai:\n${popular.map(line).join('\n')}`;
+    }
+  }
+  if (has('price', 'daam', 'kitne', 'kitna', 'cost', 'दाम', 'कितने')) {
+    const priced = available.filter((p) => p.price > 0).slice(0, 6);
+    return `Kuch confirmed prices:\n${priced.map(line).join('\n')}\nBaaki dishes counter rate par hain — WhatsApp par confirm kar lein.`;
+  }
+
+  return 'Is sawal ka pakka jawab main yahan se nahi de pa raha. Neeche WhatsApp button se seedha dhabe par puchh lein — wahan turant sahi jawab milega. Menu, price, timing ya location puchhna ho to main yahin bata deta hoon.';
+}
+
 export function DishChatbotDrawer({ open, onClose }: DishChatbotDrawerProps) {
   const { products, settings, navigate, cartCount } = useRoyalApp();
   const [messages, setMessages] = useState<ChatBubble[]>([WELCOME_MESSAGE]);
@@ -72,6 +190,15 @@ export function DishChatbotDrawer({ open, onClose }: DishChatbotDrawerProps) {
     setInput('');
     setErrorMsg(null);
     setLoading(true);
+
+    const showLocalFallback = () => {
+      const answer = localFallbackAnswer(trimmed, products, settings);
+      setMessages((prev) =>
+        prev.some((m) => m.id === replyId)
+          ? prev.map((m) => (m.id === replyId ? { ...m, text: answer } : m))
+          : [...prev, { id: replyId, role: 'model', text: answer }],
+      );
+    };
 
     try {
       const apiMessages = nextHistory
@@ -127,7 +254,7 @@ export function DishChatbotDrawer({ open, onClose }: DishChatbotDrawerProps) {
                 done?: boolean;
               };
               if (parsed.error) {
-                setErrorMsg(parsed.error);
+                showLocalFallback();
               } else if (parsed.delta) {
                 receivedText += parsed.delta;
                 if (!createdBubble) {
@@ -149,7 +276,7 @@ export function DishChatbotDrawer({ open, onClose }: DishChatbotDrawerProps) {
         }
 
         if (!createdBubble && !receivedText.trim()) {
-          setErrorMsg((prev) => prev || 'Could not get an answer right now. Please try again.');
+          showLocalFallback();
         }
         return;
       }
@@ -157,12 +284,12 @@ export function DishChatbotDrawer({ open, onClose }: DishChatbotDrawerProps) {
       // Fallback JSON handling
       const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
       if (!res.ok || !data.reply) {
-        setErrorMsg(data.error || 'Could not reach the AI dish assistant right now.');
+        showLocalFallback();
         return;
       }
       setMessages((prev) => [...prev, { id: replyId, role: 'model', text: data.reply! }]);
     } catch {
-      setErrorMsg('Network issue while contacting the assistant. Please check your connection.');
+      showLocalFallback();
     } finally {
       setLoading(false);
     }
